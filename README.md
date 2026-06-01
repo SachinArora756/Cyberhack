@@ -1,4 +1,4 @@
-# CyberVerse
+# CyberHack
 
 **LOCAL-ONLY** cybersecurity learning platform. Learn by building secure implementations alongside intentionally vulnerable training counterparts.
 
