@@ -92,8 +92,8 @@ docker exec cyberverse-backend python scripts/seed.py
 
 | Role | Email | Password |
 |------|-------|----------|
-| Admin | admin@cyberverse.local | Admin123! |
-| User | user@cyberverse.local | User123! |
+| Admin | admin@cyberverse.com | Admin123! |
+| User | user@cyberverse.com | User123! |
 
 ## Secure vs Training Mode
 

@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 export default function Login() {
   const { login, loading, mode } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('user@cyberverse.local');
+  const [email, setEmail] = useState('user@cyberverse.com');
   const [password, setPassword] = useState('User123!');
   const [mfaCode, setMfaCode] = useState('');
   const [error, setError] = useState('');
@@ -49,7 +49,7 @@ export default function Login() {
       </form>
 
       <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-        Demo: user@cyberverse.local / User123! or admin@cyberverse.local / Admin123!
+        Demo: user@cyberverse.com / User123! or admin@cyberverse.com / Admin123!
         <br /><Link to="/signup">Create account</Link>
       </p>
     </div>

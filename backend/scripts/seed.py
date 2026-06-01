@@ -18,13 +18,13 @@ async def seed():
         await conn.run_sync(Base.metadata.create_all)
 
     async with AsyncSessionLocal() as db:
-        admin_exists = await db.execute(select(User).where(User.email == "admin@cyberverse.local"))
+        admin_exists = await db.execute(select(User).where(User.email == "admin@cyberverse.com"))
         if admin_exists.scalar_one_or_none():
             print("Database already seeded.")
             return
 
         admin = User(
-            email="admin@cyberverse.local",
+            email="admin@cyberverse.com",
             username="admin",
             hashed_password=hash_password("Admin123!"),
             full_name="CyberVerse Admin",
@@ -32,7 +32,7 @@ async def seed():
             is_verified=True,
         )
         user = User(
-            email="user@cyberverse.local",
+            email="user@cyberverse.com",
             username="demo_user",
             hashed_password=hash_password("User123!"),
             full_name="Demo User",
@@ -53,8 +53,8 @@ async def seed():
 
         await db.commit()
         print("Seeded demo users:")
-        print("  admin@cyberverse.local / Admin123!")
-        print("  user@cyberverse.local / User123!")
+        print("  admin@cyberverse.com / Admin123!")
+        print("  user@cyberverse.com / User123!")
 
 
 if __name__ == "__main__":
