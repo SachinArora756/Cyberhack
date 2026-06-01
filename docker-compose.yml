@@ -1,0 +1,126 @@
+# CyberVerse - LOCAL-ONLY Cybersecurity Learning Platform
+# WARNING: Training mode contains intentionally vulnerable code.
+# NEVER deploy training mode to public networks.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cyberverse-db
+    environment:
+      POSTGRES_USER: cyberverse
+      POSTGRES_PASSWORD: cyberverse_local_dev
+      POSTGRES_DB: cyberverse
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/scripts/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyberverse -d cyberverse"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cyberverse-internal
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: cyberverse-chroma
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - chroma_data:/chroma/chroma
+    ports:
+      - "127.0.0.1:8001:8000"
+    networks:
+      - cyberverse-internal
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: cyberverse-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "127.0.0.1:11434:11434"
+    networks:
+      - cyberverse-internal
+    # Pull model on first run: docker exec cyberverse-ollama ollama pull llama3.2
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cyberverse-backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://cyberverse:cyberverse_local_dev@postgres:5432/cyberverse
+      SECRET_KEY: local-dev-secret-change-in-production-use-openssl-rand
+      ENVIRONMENT: local
+      ALLOW_TRAINING_MODE: "true"
+      CYBERVERSE_MODE: secure
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      CHROMA_HOST: chromadb
+      CHROMA_PORT: 8000
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: llama3.2
+      UPLOAD_DIR: /app/uploads
+      TRAINING_UPLOAD_DIR: /app/training_uploads
+    volumes:
+      - ./backend/app:/app/app:ro
+      - upload_data:/app/uploads
+      - training_upload_data:/app/training_uploads
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+    networks:
+      - cyberverse-internal
+      - cyberverse-edge
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cyberverse-frontend
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - cyberverse-edge
+
+  mcp-server:
+    build:
+      context: ./mcp-server
+      dockerfile: Dockerfile
+    container_name: cyberverse-mcp
+    environment:
+      BACKEND_URL: http://backend:8000
+      MCP_MODE: secure
+    volumes:
+      - mcp_workspace:/app/workspace
+    ports:
+      - "127.0.0.1:8100:8100"
+    depends_on:
+      - backend
+    networks:
+      - cyberverse-internal
+
+volumes:
+  postgres_data:
+  chroma_data:
+  ollama_data:
+  upload_data:
+  training_upload_data:
+  mcp_workspace:
+
+networks:
+  cyberverse-internal:
+    internal: false
+  cyberverse-edge:
+    driver: bridge
